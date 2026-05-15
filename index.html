@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusAI — Smart AI Gateway | One Endpoint, 50+ Providers</title>
+  <meta name="description" content="Connect your tools to 50+ AI providers through one OpenAI-compatible endpoint. Smart routing, auto-fallback, zero downtime.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0f;
+      --bg-alt: #12121a;
+      --surface: #1a1a2e;
+      --surface-2: #232340;
+      --border: #2a2a45;
+      --border-subtle: #1e1e35;
+      --text: #e8e8f0;
+      --text-muted: #8888aa;
+      --text-subtle: #555570;
+      --accent: #6c5ce7;
+      --accent-rgb: 108, 92, 231;
+      --accent-2: #a29bfe;
+      --gradient-1: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 50%, #74b9ff 100%);
+      --gradient-2: linear-gradient(135deg, #6c5ce7 0%, #e17055 100%);
+      --gradient-glow: radial-gradient(ellipse at 50% 0%, rgba(108,92,231,0.15) 0%, transparent 60%);
+      --radius: 12px;
+      --radius-lg: 20px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8f9fc;
+      --bg-alt: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f0f0f8;
+      --border: #e0e0ea;
+      --border-subtle: #ececf0;
+      --text: #1a1a2e;
+      --text-muted: #666680;
+      --text-subtle: #999;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --gradient-glow: radial-gradient(ellipse at 50% 0%, rgba(108,92,231,0.08) 0%, transparent 60%);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10,10,15,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 2rem;
+      transition: var(--transition);
+    }
+    [data-theme="light"] nav { background: rgba(248,249,252,0.85); }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.3rem;
+      background: var(--gradient-1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; text-decoration: none;
+    }
+    .logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--gradient-1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: #fff; font-weight: 900;
+    }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none; font-size: 0.9rem;
+      font-weight: 500; transition: var(--transition);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; gap: 12px; align-items: center; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 10px; font-size: 0.9rem;
+      font-weight: 600; text-decoration: none; transition: var(--transition);
+      cursor: pointer; border: none; font-family: inherit;
+    }
+    .btn-ghost {
+      background: transparent; color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+    .btn-primary {
+      background: var(--gradient-1); color: #fff;
+      box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(var(--accent-rgb), 0.4);
+    }
+    .btn-lg { padding: 14px 32px; font-size: 1rem; border-radius: 14px; }
+
+    .theme-toggle {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-muted); width: 40px; height: 40px;
+      border-radius: 10px; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; transition: var(--transition);
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--text); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      padding: 160px 2rem 80px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--gradient-glow);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: 100px;
+      background: rgba(var(--accent-rgb), 0.1);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+      color: var(--accent-2); font-size: 0.85rem; font-weight: 500;
+      margin-bottom: 2rem;
+    }
+    .hero-badge .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #00d2d3; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 900; line-height: 1.1;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.03em;
+    }
+    .hero h1 .gradient {
+      background: var(--gradient-1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 1.15rem; color: var(--text-muted);
+      max-width: 640px; margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+    .hero-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .hero-code {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 20px;
+      margin-top: 2rem; cursor: pointer; transition: var(--transition);
+    }
+    .hero-code:hover { border-color: var(--accent); }
+    .hero-code code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
+      color: var(--accent-2);
+    }
+    .hero-code .copy { color: var(--text-subtle); font-size: 0.8rem; }
+
+    /* ─── STATS ─── */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--border-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 900px; margin: -20px auto 0;
+      position: relative; z-index: 10;
+      overflow: hidden;
+    }
+    .stat {
+      background: var(--surface); padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 2.5rem; font-weight: 900;
+      background: var(--gradient-1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label {
+      font-size: 0.8rem; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-top: 4px; font-weight: 600;
+    }
+
+    /* ─── SECTIONS ─── */
+    section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .section-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.85rem; color: var(--accent-2);
+      font-weight: 600; margin-bottom: 1rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .section-badge .material-icons-outlined { font-size: 18px; }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .section-desc {
+      font-size: 1.05rem; color: var(--text-muted);
+      max-width: 600px; margin-bottom: 3rem;
+    }
+
+    /* ─── FEATURES GRID ─── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px; background: var(--border-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .feature-card {
+      background: var(--surface);
+      padding: 2rem;
+      transition: var(--transition);
+      position: relative;
+    }
+    .feature-card:hover {
+      background: var(--surface-2);
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--gradient-1);
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: rgba(var(--accent-rgb), 0.1);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+      color: var(--accent-2);
+    }
+    .feature-card h3 {
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    .feature-card p {
+      font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2rem; counter-reset: step;
+    }
+    .step {
+      position: relative; padding: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: var(--transition);
+    }
+    .step:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .step-num {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--gradient-1);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem; color: #fff;
+      margin-bottom: 1.2rem;
+    }
+    .step h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem; }
+    .step p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+    .step code {
+      display: inline-block;
+      background: rgba(var(--accent-rgb), 0.1);
+      color: var(--accent-2);
+      padding: 2px 10px; border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem; margin-top: 0.8rem;
+    }
+
+    /* ─── PROVIDERS ─── */
+    .providers-section { text-align: center; }
+    .provider-tiers {
+      display: flex; flex-direction: column; gap: 2rem;
+      max-width: 900px; margin: 0 auto;
+    }
+    .tier {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+    }
+    .tier-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .tier-badge {
+      padding: 4px 12px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .tier-badge.free { background: rgba(0,210,211,0.15); color: #00d2d3; }
+    .tier-badge.oauth { background: rgba(108,92,231,0.15); color: var(--accent-2); }
+    .tier-badge.api { background: rgba(225,112,85,0.15); color: #e17055; }
+    .tier-count { color: var(--text-muted); font-size: 0.9rem; }
+    .providers-grid {
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .provider-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem; font-weight: 500;
+      transition: var(--transition);
+    }
+    .provider-chip:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .provider-chip .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .dot-green { background: #00d2d3; }
+    .dot-purple { background: #6c5ce7; }
+    .dot-orange { background: #e17055; }
+
+    /* ─── TOOLS ─── */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .tool-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+    .tool-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.1);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 0.8rem;
+      color: var(--accent-2);
+    }
+    .tool-card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+    .tool-card p { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* ─── CTA ─── */
+    .cta {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 4rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--gradient-glow);
+      pointer-events: none;
+    }
+    .cta h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; margin-bottom: 1rem;
+      position: relative;
+    }
+    .cta p {
+      color: var(--text-muted); font-size: 1.1rem;
+      max-width: 500px; margin: 0 auto 2rem;
+      position: relative;
+    }
+    .cta .hero-buttons { position: relative; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 3rem 2rem;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a {
+      color: var(--text-muted); text-decoration: none;
+      font-size: 0.85rem; transition: var(--transition);
+    }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy { color: var(--text-subtle); font-size: 0.85rem; }
+
+    /* ─── MOBILE ─── */
+    .mobile-menu { display: none; }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-menu {
+        display: flex; background: none; border: none;
+        color: var(--text); cursor: pointer;
+      }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.2rem; }
+      .features-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── ANIMATIONS ─── */
+    .fade-in {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── GRID BG ─── */
+    .grid-bg {
+      position: absolute; inset: 0; z-index: -1;
+      background-image:
+        linear-gradient(rgba(var(--accent-rgb),0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--accent-rgb),0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 70%);
+    }
+  </style>
+</head>
+<body x-data="{ theme: 'dark' }" :data-theme="theme">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">N</div>
+        NexusAI
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#providers">Providers</a>
+        <a href="#tools">Tools</a>
+        <a href="https://github.com/rickyananda/nexus-ai-router" target="_blank">GitHub</a>
+      </div>
+      <div class="nav-actions">
+        <button class="theme-toggle" @click="theme = theme === 'dark' ? 'light' : 'dark'">
+          <span class="material-icons-outlined" x-text="theme === 'dark' ? 'light_mode' : 'dark_mode'" style="font-size:20px"></span>
+        </button>
+        <a href="#get-started" class="btn btn-primary" style="display:none" id="nav-cta">Get Started</a>
+        <button class="mobile-menu" onclick="document.querySelector('.nav-links').style.display='flex'">
+          <span class="material-icons-outlined">menu</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="grid-bg"></div>
+    <div class="fade-in">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Open Source & Free Forever
+      </div>
+      <h1>
+        One Gateway.<br>
+        <span class="gradient">50+ AI Providers.</span><br>
+        Zero Downtime.
+      </h1>
+      <p>
+        Connect every CLI tool and IDE to all major AI providers through one OpenAI-compatible endpoint.
+        Smart 3-tier fallback keeps you coding when limits hit.
+      </p>
+      <div class="hero-buttons">
+        <a href="#get-started" class="btn btn-primary btn-lg">
+          <span class="material-icons-outlined" style="font-size:20px">rocket_launch</span>
+          Get Started Free
+        </a>
+        <a href="https://github.com/rickyananda/nexus-ai-router" target="_blank" class="btn btn-ghost btn-lg">
+          <span class="material-icons-outlined" style="font-size:20px">code</span>
+          GitHub
+        </a>
+      </div>
+      <div class="hero-code" onclick="navigator.clipboard.writeText('npm install -g nexus-ai')">
+        <span class="material-icons-outlined" style="color:var(--accent-2);font-size:18px">terminal</span>
+        <code>npm install -g nexus-ai</code>
+        <span class="copy">click to copy</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats fade-in">
+    <div class="stat">
+      <div class="stat-num">50+</div>
+      <div class="stat-label">AI Providers</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">9</div>
+      <div class="stat-label">Service Types</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">12+</div>
+      <div class="stat-label">CLI Tools</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3-Tier</div>
+      <div class="stat-label">Auto Fallback</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="fade-in">
+      <div class="section-badge">
+        <span class="material-icons-outlined">api</span>
+        9 Service Types
+      </div>
+      <h2 class="section-title">Everything AI,<br>One Endpoint</h2>
+      <p class="section-desc">
+        Every endpoint is OpenAI-compatible. Point your tool to one URL and access LLM, Embedding, TTS, STT, Image, Video, Web Search and more.
+      </p>
+    </div>
+    <div class="features-grid fade-in">
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">chat</span></div>
+        <h3>Chat / LLM</h3>
+        <p>OpenAI-compatible chat completions across 50+ providers with smart routing.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">data_array</span></div>
+        <h3>Embeddings</h3>
+        <p>Voyage, Jina, OpenAI, Cohere, Mistral, NVIDIA, Together, Fireworks.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">record_voice_over</span></div>
+        <h3>Text-to-Speech</h3>
+        <p>ElevenLabs, Deepgram, AWS Polly, Google/Edge TTS, OpenAI voices.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">mic</span></div>
+        <h3>Speech-to-Text</h3>
+        <p>Deepgram, AssemblyAI, OpenAI Whisper, Qwen STT with real-time streaming.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">brush</span></div>
+        <h3>Image Generation</h3>
+        <p>Fal, Stability, BFL Flux, Recraft, OpenAI DALL-E, Gemini Imagen.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">image_search</span></div>
+        <h3>Vision / Image-to-Text</h3>
+        <p>OpenAI, Gemini, Anthropic, Groq, xAI, Mistral, HuggingFace.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">movie</span></div>
+        <h3>Video Generation</h3>
+        <p>Runway ML, Topaz, Kling, MiniMax video models via unified API.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">travel_explore</span></div>
+        <h3>Web Search</h3>
+        <p>Tavily, Brave, Serper, Exa, Perplexity, Google PSE, SearchAPI.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-icons-outlined">language</span></div>
+        <h3>Web Fetch</h3>
+        <p>Tavily, Exa, Firecrawl, Jina Reader for intelligent web scraping.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="fade-in" style="text-align:center;margin-bottom:3rem">
+      <div class="section-badge">
+        <span class="material-icons-outlined">hub</span>
+        How It Works
+      </div>
+      <h2 class="section-title">Install. Connect. Code.</h2>
+      <p class="section-desc" style="margin:0 auto">
+        Three steps to uninterrupted AI access. Smart fallback handles the rest.
+      </p>
+    </div>
+    <div class="steps fade-in">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Install & Connect</h3>
+        <p>Install NexusAI globally, connect your providers via OAuth or API key. Dashboard opens automatically.</p>
+        <code>npm install -g nexus-ai</code>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Smart 3-Tier Routing</h3>
+        <p>Tier 1 uses your subscriptions (Claude, Codex, Gemini). Tier 2 falls back to cheap providers. Tier 3 uses free options.</p>
+        <code>nexus-ai configure</code>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Code Non-Stop</h3>
+        <p>Point your CLI to localhost:20128. Zero downtime, automatic switching, real-time quota tracking.</p>
+        <code>localhost:20128</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROVIDERS -->
+  <section id="providers" class="providers-section">
+    <div class="fade-in">
+      <div class="section-badge">
+        <span class="material-icons-outlined">hub</span>
+        Providers
+      </div>
+      <h2 class="section-title">50+ AI Providers</h2>
+      <p class="section-desc" style="margin:0 auto 3rem">
+        OAuth, API key, or browser cookie. Connect once, use everywhere.
+      </p>
+    </div>
+    <div class="provider-tiers fade-in">
+      <div class="tier">
+        <div class="tier-header">
+          <span class="tier-badge free">Free Forever</span>
+          <span class="tier-count">8 providers</span>
+        </div>
+        <div class="providers-grid">
+          <div class="provider-chip"><span class="dot dot-green"></span>Kiro AI</div>
+          <div class="provider-chip"><span class="dot dot-green"></span>iFlow</div>
+          <div class="provider-chip"><span class="dot dot-green"></span>Qwen</div>
+          <div class="provider-chip"><span class="dot dot-green"></span>OpenCode Free</div>
+          <div class="provider-chip"><span class="dot dot-green"></span>OpenRouter</div>
+          <div class="provider-chip"><span class="dot dot-green"></span>NVIDIA NIM</div>
+          <div class="provider-chip"><span class="dot dot-green"></span>Gemini</div>
+          <div class="provider-chip"><span class="dot dot-green"></span>Cloudflare AI</div>
+        </div>
+      </div>
+      <div class="tier">
+        <div class="tier-header">
+          <span class="tier-badge oauth">OAuth Subscription</span>
+          <span class="tier-count">6 providers</span>
+        </div>
+        <div class="providers-grid">
+          <div class="provider-chip"><span class="dot dot-purple"></span>Claude Code</div>
+          <div class="provider-chip"><span class="dot dot-purple"></span>OpenAI Codex</div>
+          <div class="provider-chip"><span class="dot dot-purple"></span>GitHub Copilot</div>
+          <div class="provider-chip"><span class="dot dot-purple"></span>Cursor IDE</div>
+          <div class="provider-chip"><span class="dot dot-purple"></span>Kilo Code</div>
+          <div class="provider-chip"><span class="dot dot-purple"></span>Cline</div>
+        </div>
+      </div>
+      <div class="tier">
+        <div class="tier-header">
+          <span class="tier-badge api">API Key</span>
+          <span class="tier-count">10 providers</span>
+        </div>
+        <div class="providers-grid">
+          <div class="provider-chip"><span class="dot dot-orange"></span>GLM Coding</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>Kimi</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>MiniMax</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>OpenAI</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>Anthropic</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>DeepSeek</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>Groq</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>xAI Grok</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>Mistral</div>
+          <div class="provider-chip"><span class="dot dot-orange"></span>Azure OpenAI</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section id="tools">
+    <div class="fade-in" style="text-align:center">
+      <div class="section-badge">
+        <span class="material-icons-outlined">terminal</span>
+        Integrations
+      </div>
+      <h2 class="section-title">CLI / IDE Tools</h2>
+      <p class="section-desc" style="margin:0 auto 3rem">
+        Point any tool to localhost:20128. Works with all major AI coding tools.
+      </p>
+    </div>
+    <div class="tools-grid fade-in">
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">smart_toy</span></div>
+        <h4>Claude Code</h4>
+        <p>Anthropic CLI</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">code</span></div>
+        <h4>OpenAI Codex</h4>
+        <p>Codex CLI</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">edit</span></div>
+        <h4>Cursor</h4>
+        <p>AI Editor</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">extension</span></div>
+        <h4>Cline</h4>
+        <p>VS Code AI</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">psychology</span></div>
+        <h4>Kilo Code</h4>
+        <p>AI Assistant</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">auto_awesome</span></div>
+        <h4>Roo</h4>
+        <p>Roo AI</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">play_circle</span></div>
+        <h4>Continue</h4>
+        <p>Continue AI</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">precision_manufacturing</span></div>
+        <h4>Factory</h4>
+        <p>Factory AI</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">memory</span></div>
+        <h4>Hermes</h4>
+        <p>Self-improving</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">terminal</span></div>
+        <h4>Aider</h4>
+        <p>Pair programmer</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">bug_report</span></div>
+        <h4>OpenClaw</h4>
+        <p>Open assistant</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon"><span class="material-icons-outlined">rocket_launch</span></div>
+        <h4>GitHub Copilot</h4>
+        <p>VS Code</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="get-started">
+    <div class="cta fade-in">
+      <h2>Ready to <span class="gradient">Never Hit Limits</span> Again?</h2>
+      <p>Install NexusAI in 30 seconds. Free forever, open source, no credit card required.</p>
+      <div class="hero-buttons">
+        <a href="https://github.com/rickyananda/nexus-ai-router" target="_blank" class="btn btn-primary btn-lg">
+          <span class="material-icons-outlined" style="font-size:20px">rocket_launch</span>
+          Get Started
+        </a>
+        <a href="https://github.com/rickyananda/nexus-ai-router" target="_blank" class="btn btn-ghost btn-lg">
+          <span class="material-icons-outlined" style="font-size:20px">code</span>
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">N</div>
+        NexusAI
+      </a>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#providers">Providers</a>
+        <a href="#tools">Tools</a>
+        <a href="https://github.com/rickyananda/nexus-ai-router" target="_blank">GitHub</a>
+      </div>
+      <span class="footer-copy">&copy; 2025 NexusAI. MIT License.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Nav CTA on scroll
+    window.addEventListener('scroll', () => {
+      const navCta = document.getElementById('nav-cta');
+      if (window.scrollY > 400) {
+        navCta.style.display = 'inline-flex';
+      } else {
+        navCta.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
